@@ -1228,11 +1228,24 @@
       showToast(`🔔 Simulated Order #${sampleId} with Bell Alert!`);
     }
 
-    function clearCompletedOrders() {
+    async function clearCompletedOrders() {
+      const toDelete = liveOrders.filter(o => o.status === "Completed");
       liveOrders = liveOrders.filter(o => o.status !== "Completed");
       try { localStorage.setItem(LS_ORDERS_KEY, JSON.stringify(liveOrders)); } catch (e) {}
       renderLiveOrders();
-      showToast("Cleared completed orders");
+
+      if (firestoreDb && toDelete.length > 0) {
+        try {
+          await Promise.all(
+            toDelete.map(o => firestoreDb.collection("hareKrishnaOrders").doc(String(o.orderId)).delete())
+          );
+          showToast(`Permanently cleared ${toDelete.length} completed order(s) from Cloud!`);
+        } catch (err) {
+          showToast("Cleared locally; Cloud delete error: " + err.message);
+        }
+      } else {
+        showToast("Cleared completed orders");
+      }
     }
 
     // ============= SETTINGS, CUSTOM CATEGORIES & COUPONS =============
