@@ -225,7 +225,7 @@
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-earthy-800 mb-1">Payment Preference *</label>
-            <select id="qrPaymentMode" onchange="saveQrCustInfo()" class="w-full px-3 py-2 rounded-xl bg-white border gold-border text-xs font-semibold">
+            <select id="qrPaymentMode" onchange="saveQrCustInfo(); updateQrUpiBoxUI();" class="w-full px-3 py-2 rounded-xl bg-white border gold-border text-xs font-semibold">
               <option value="UPI / QR Scan on Delivery">UPI / QR Scan</option>
               <option value="Cash on Delivery">Cash on Delivery</option>
             </select>
@@ -250,6 +250,24 @@
             </div>
             <input type="url" id="qrCustMapLink" oninput="onQrManualMapLinkInput()" placeholder="Or paste Google Maps link (optional)" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-emerald-600/20 text-[11px] text-earthy-900 placeholder-earthy-800/45 focus:outline-none focus:ring-1 focus:ring-emerald-600" />
           </div>
+        </div>
+
+        <!-- DYNAMIC GOOGLE PAY / UPI QR PAYMENT BOX -->
+        <div id="qrCheckoutUpiBox" class="hidden p-3 rounded-2xl bg-emerald-50/90 border border-emerald-600/30 space-y-2 text-center">
+          <div class="flex items-center justify-between gap-2 text-left">
+            <span class="text-xs font-bold text-emerald-900">💳 Pay via Google Pay / UPI</span>
+            <span id="qrUpiAmountBadge" class="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[11px] font-bold">₹0</span>
+          </div>
+          <div id="qrUpiImgWrap" class="hidden mx-auto w-40 h-40 bg-white p-2 rounded-xl border border-emerald-600/30">
+            <img id="qrUpiImg" src="" alt="Scan UPI QR to Pay" class="w-full h-full object-contain" />
+          </div>
+          <div id="qrUpiIdRow" class="hidden flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-xl border border-emerald-600/25 text-xs">
+            <span id="qrUpiIdText" class="font-mono font-bold text-earthy-900 truncate"></span>
+            <button type="button" onclick="copyQrUpiId()" class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 text-[11px] font-bold shrink-0">Copy</button>
+          </div>
+          <a id="qrUpiPayLink" href="upi://pay" class="hidden w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5">
+            📲 Pay Now via GPay / UPI App
+          </a>
         </div>
 
         <div>
@@ -935,6 +953,64 @@
       return { count, subtotal, discount, couponNote, delivFee, freeThresh, orderType, grandTotal };
     }
 
+        function updateQrUpiBoxUI() {
+      const box = document.getElementById("qrCheckoutUpiBox");
+      if (!box) return;
+      const mode = document.getElementById("qrPaymentMode")?.value || "";
+      const isUpiMode = mode.toLowerCase().includes("upi");
+      const showEnabled = RESTAURANT_CONFIG.showUpiQr !== false;
+      const qrImg = (RESTAURANT_CONFIG.upiQrImage || "").trim();
+      const upiId = (RESTAURANT_CONFIG.upiId || "").trim();
+
+      if (!isUpiMode || !showEnabled || (!qrImg && !upiId)) {
+        box.classList.add("hidden");
+        return;
+      }
+
+      box.classList.remove("hidden");
+      const b = computeBill();
+      const amtEl = document.getElementById("qrUpiAmountBadge");
+      if (amtEl) amtEl.textContent = `₹${b.grandTotal}`;
+
+      const imgWrap = document.getElementById("qrUpiImgWrap");
+      const imgEl = document.getElementById("qrUpiImg");
+      if (imgWrap && imgEl) {
+        if (qrImg) {
+          imgEl.src = qrImg;
+          imgWrap.classList.remove("hidden");
+        } else {
+          imgWrap.classList.add("hidden");
+        }
+      }
+
+      const idRow = document.getElementById("qrUpiIdRow");
+      const idTxt = document.getElementById("qrUpiIdText");
+      const payLink = document.getElementById("qrUpiPayLink");
+      if (upiId) {
+        if (idRow) idRow.classList.remove("hidden");
+        if (idTxt) idTxt.textContent = upiId;
+        if (payLink) {
+          const pn = encodeURIComponent(RESTAURANT_CONFIG.name || "Hare Krishna");
+          payLink.href = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${pn}&am=${b.grandTotal}&cu=INR`;
+          payLink.textContent = `📲 Pay ₹${b.grandTotal} via GPay / UPI App`;
+          payLink.classList.remove("hidden");
+        }
+      } else {
+        if (idRow) idRow.classList.add("hidden");
+        if (payLink) payLink.classList.add("hidden");
+      }
+    }
+
+    function copyQrUpiId() {
+      const upiId = (RESTAURANT_CONFIG.upiId || "").trim();
+      if (!upiId) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(upiId).then(() => showQrToast("UPI ID copied: " + upiId));
+      } else {
+        showQrToast("UPI ID: " + upiId);
+      }
+    }
+
     function updateQrCartBarAndDrawer() {
       const b = computeBill();
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
@@ -1022,6 +1098,7 @@
           </div>
         `;
       }).join("");
+          updateQrUpiBoxUI();
     }
 
     function toggleQrCheckoutDrawer(open) {

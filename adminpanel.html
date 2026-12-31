@@ -360,6 +360,39 @@
             </button>
             <div id="couponsListContainer" class="space-y-2"></div>
           </div>
+                    <!-- Google Pay / UPI QR Payment Setup -->
+          <div class="bg-white p-6 rounded-3xl border border-amber-600/20 shadow-xs space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-display text-2xl font-bold text-stone-900">💳 Google Pay / UPI QR Payment</h2>
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 cursor-pointer">
+                <input type="checkbox" id="settingShowUpiQr" checked onchange="saveUpiSettings()" class="accent-emerald-700" /> Show on Checkout
+              </label>
+            </div>
+            <p class="text-xs text-stone-500">Upload your Google Pay / PhonePe / Paytm QR scanner & UPI ID so customers can pay directly while ordering.</p>
+            <div class="flex flex-col sm:flex-row items-center gap-4 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-600/20">
+              <div class="w-28 h-28 rounded-xl bg-white border border-amber-600/30 overflow-hidden flex items-center justify-center shrink-0">
+                <img id="previewUpiQrImg" src="" alt="UPI QR Preview" class="w-full h-full object-contain hidden" />
+                <span id="previewUpiQrEmpty" class="text-[11px] text-stone-400 text-center px-2 font-semibold">No QR Uploaded</span>
+              </div>
+              <div class="flex-1 w-full space-y-2.5">
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">UPI ID (Optional — for 1-Tap Pay & Copy)</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="settingUpiId" placeholder="e.g. yourname@okaxis or 9888120943@ybl" class="flex-1 px-3 py-2 rounded-xl bg-white border border-amber-600/30 text-xs font-mono" />
+                    <button type="button" onclick="saveUpiSettings()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Save</button>
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <label class="flex-1 py-2 px-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold text-center cursor-pointer transition">
+                    📷 Upload & Crop GPay QR
+                    <input type="file" accept="image/*" onchange="handleUpiQrUpload(event)" class="hidden" />
+                  </label>
+                  <button type="button" onclick="clearUpiQrImage()" class="px-3 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold">Remove</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- Admin Password & Full JSON Backup -->
           <div class="bg-white p-6 rounded-3xl border border-amber-600/20 shadow-xs space-y-4">
             <h2 class="font-display text-2xl font-bold text-stone-900">🔐 Admin Password & Full Backup</h2>
@@ -830,7 +863,10 @@
         whyUs: true,
         reviews: true
       },
-      adminPassword: "admin123"
+      adminPassword: "admin123",
+      upiId: "",
+      upiQrImage: "",
+      showUpiQr: true
 
     };
 
@@ -1696,6 +1732,9 @@
       const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = v !== false; };
 
       setVal("settingAdminPassword", restaurantSettings.adminPassword || "admin123");
+      setVal("settingUpiId", restaurantSettings.upiId || "");
+      setChk("settingShowUpiQr", restaurantSettings.showUpiQr !== false);
+      updateAdminUpiQrPreview(restaurantSettings.upiQrImage || "");
 
       const heroPrev = document.getElementById("previewHeroImg");
       if (heroPrev) heroPrev.src = restaurantSettings.heroImage && restaurantSettings.heroImage.trim() ? restaurantSettings.heroImage : DISH_IMAGES.thaliHero;
@@ -1896,6 +1935,57 @@
         }
       };
       pushLiveStateToCloud();
+    }
+
+        function updateAdminUpiQrPreview(url) {
+      const img = document.getElementById("previewUpiQrImg");
+      const empty = document.getElementById("previewUpiQrEmpty");
+      if (!img || !empty) return;
+      if (url && url.trim()) {
+        img.src = url;
+        img.classList.remove("hidden");
+        empty.classList.add("hidden");
+      } else {
+        img.src = "";
+        img.classList.add("hidden");
+        empty.classList.remove("hidden");
+      }
+    }
+
+    function handleUpiQrUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      openPhotoCropperFromFile(file, {
+        title: "✂️ Crop Google Pay / UPI QR (1:1 Square)",
+        aspectW: 1,
+        aspectH: 1,
+        outWidth: 520,
+        quality: 0.85,
+        onConfirm: (dataUrl) => {
+          restaurantSettings.upiQrImage = dataUrl;
+          restaurantSettings.showUpiQr = true;
+          const chk = document.getElementById("settingShowUpiQr");
+          if (chk) chk.checked = true;
+          updateAdminUpiQrPreview(dataUrl);
+          pushLiveStateToCloud();
+          showToast("Google Pay / UPI QR saved & synced live!");
+        }
+      });
+      event.target.value = "";
+    }
+
+    function clearUpiQrImage() {
+      restaurantSettings.upiQrImage = "";
+      updateAdminUpiQrPreview("");
+      pushLiveStateToCloud();
+      showToast("UPI QR removed!");
+    }
+
+    function saveUpiSettings() {
+      restaurantSettings.upiId = (document.getElementById("settingUpiId")?.value || "").trim();
+      restaurantSettings.showUpiQr = document.getElementById("settingShowUpiQr")?.checked !== false;
+      pushLiveStateToCloud();
+      showToast("UPI Payment settings saved live!");
     }
 
     function saveAdminPassword() {
