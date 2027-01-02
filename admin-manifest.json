@@ -1,0 +1,24 @@
+{
+  "name": "HARE KRISHNA Admin Panel",
+  "short_name": "HK Admin",
+  "description": "Live Orders, Menu CMS & Sales Dashboard for HARE KRISHNA Cloud Kitchen.",
+  "start_url": "/adminpanel.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFDF9",
+  "theme_color": "#1C1917",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

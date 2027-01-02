@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2A1810" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>HARE KRISHNA — Digital Pocket Menu | Scan & Order on WhatsApp</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -87,6 +91,9 @@
       </div>
     </div>
   </header>
+  <div id="qrKitchenStatusBanner" class="hidden bg-amber-100 border-b border-amber-400/60 text-amber-950 px-4 py-2 text-center text-xs font-semibold">
+    <span id="qrKitchenStatusBannerText"></span>
+  </div>
 
   <!-- =========================================================================
        MAIN POCKET DIGITAL MENU CONTAINER
@@ -232,6 +239,18 @@
           </div>
         </div>
 
+        <div>
+          <label class="block text-[11px] font-semibold text-earthy-800 mb-1">Delivery Time / Pre-Order Slot</label>
+          <select id="qrDeliverySlot" class="w-full px-3 py-2 rounded-xl bg-white border gold-border text-xs font-semibold">
+            <option value="Deliver Now (30-45 mins)">⚡ Deliver Now (30–45 mins)</option>
+            <option value="Pre-Order: Today Lunch (12:30 PM - 2:00 PM)">📅 Today Lunch (12:30 PM – 2:00 PM)</option>
+            <option value="Pre-Order: Today Evening (5:00 PM - 6:30 PM)">📅 Today Evening (5:00 PM – 6:30 PM)</option>
+            <option value="Pre-Order: Today Dinner (7:30 PM - 9:30 PM)">📅 Today Dinner (7:30 PM – 9:30 PM)</option>
+            <option value="Pre-Order: Tomorrow Lunch (12:30 PM - 2:00 PM)">📅 Tomorrow Lunch (12:30 PM – 2:00 PM)</option>
+            <option value="Pre-Order: Tomorrow Dinner (7:30 PM - 9:30 PM)">📅 Tomorrow Dinner (7:30 PM – 9:30 PM)</option>
+          </select>
+        </div>
+
         <div id="qrAddressWrap" class="space-y-2">
           <div>
             <label class="block text-[11px] font-semibold text-earthy-800 mb-1">Delivery Address & Landmark *</label>
@@ -268,6 +287,13 @@
           <a id="qrUpiPayLink" href="upi://pay" class="hidden w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5">
             📲 Pay Now via GPay / UPI App
           </a>
+          <div class="pt-2 border-t border-emerald-600/20 space-y-2 text-left">
+            <input type="text" id="qrUpiUtr" maxlength="20" placeholder="Enter UPI UTR / Ref No. (optional)" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-emerald-600/30 text-xs font-mono" />
+            <label class="flex items-center gap-2 text-[11px] font-bold text-emerald-900 cursor-pointer">
+              <input type="checkbox" id="qrUpiPaidCheck" class="w-4 h-4 accent-emerald-700 rounded" />
+              <span>✅ I have completed the UPI payment</span>
+            </label>
+          </div>
         </div>
 
         <div>
@@ -1225,6 +1251,13 @@
       const payMode = document.getElementById("qrPaymentMode")?.value || "UPI / QR Scan on Delivery";
       const addr = document.getElementById("qrCustAddress")?.value.trim() || "";
       const note = document.getElementById("qrCustNote")?.value.trim() || "None";
+      const deliverySlot = document.getElementById("qrDeliverySlot")?.value || "Deliver Now (30-45 mins)";
+      const upiUtr = (document.getElementById("qrUpiUtr")?.value || "").trim();
+      const upiPaidConfirmed = Boolean(document.getElementById("qrUpiPaidCheck")?.checked);
+      if ((RESTAURANT_CONFIG.kitchenStatus || "open") === "paused" && deliverySlot.toLowerCase().includes("now")) {
+        showQrToast("Kitchen is currently paused. Please choose a Pre-Order slot!");
+        return;
+      }
 
       if (!name) {
         showQrToast("Please enter your Name");
@@ -1264,6 +1297,9 @@
         address: orderType === "Home Delivery" ? addr : orderType,
         locationUrl: orderType === "Home Delivery" ? ((document.getElementById("qrCustMapLink")?.value.trim()) || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr + ", " + (RESTAURANT_CONFIG.location || "Rajpura, Punjab"))}`) : "",
         hasExactGps: Boolean(orderType === "Home Delivery" && document.getElementById("qrCustMapLink")?.value.trim()),
+        deliverySlot,
+        upiUtr,
+        upiPaidConfirmed,
         note,
         items: orderItems,
         itemsSubtotal: b.subtotal,
@@ -1300,13 +1336,20 @@
         `*Customer Name:* ${name}`,
         `*Mobile:* +91 ${phone}`,
         `*Order Type:* ${orderType}`,
-        `*Payment:* ${payMode}`,
-        ...(orderType === "Home Delivery" ? [`*Address:* ${addr}`] : []),
+        `*Delivery Slot:* ${deliverySlot}`,
+        `*Payment:* ${payMode}${upiPaidConfirmed ? ' (✅ Paid)' : ''}${upiUtr ? ' | UTR: ' + upiUtr : ''}`,
+        ...(orderType === "Home Delivery" ? [`*Address:* ${addr}`, `📍 *Maps:* ${orderRecord.locationUrl}`] : []),
         `*Note:* ${note}`,
         `*Diet:* 100% Pure Veg • No Onion, No Garlic`
       ];
 
-      window.open(`https://wa.me/${getWaPhone()}?text=${encodeURIComponent(msgLines.join("\\n"))}`, "_blank", "noopener,noreferrer");
+      try {
+        const hRaw = localStorage.getItem("hareKrishnaCustomerHistory");
+        const hArr = hRaw ? JSON.parse(hRaw) : [];
+        hArr.unshift(orderRecord);
+        localStorage.setItem("hareKrishnaCustomerHistory", JSON.stringify(hArr.slice(0, 8)));
+      } catch (e) {}
+      window.open(`https://wa.me/${getWaPhone()}?text=${encodeURIComponent(msgLines.join("\n"))}`, "_blank", "noopener,noreferrer");
       toggleQrCheckoutDrawer(false);
       setTimeout(() => { clearQrCart(); }, 400);
     }
@@ -1335,8 +1378,26 @@
       toastTimer = setTimeout(() => { t.classList.add("hidden"); }, 2500);
     }
 
+    function updateQrKitchenStatusBanner() {
+      const b = document.getElementById("qrKitchenStatusBanner");
+      const t = document.getElementById("qrKitchenStatusBannerText");
+      if (!b || !t) return;
+      const st = RESTAURANT_CONFIG.kitchenStatus || "open";
+      const msg = (RESTAURANT_CONFIG.kitchenStatusMessage || "").trim();
+      if (st === "busy") {
+        b.className = "bg-amber-100 border-b border-amber-400/60 text-amber-950 px-4 py-2 text-center text-xs font-semibold";
+        t.textContent = "🟡 " + (msg || "Kitchen is currently busy — Delivery may take 45–60 mins, or pick a Pre-Order slot!");
+      } else if (st === "paused") {
+        b.className = "bg-red-100 border-b border-red-400/60 text-red-950 px-4 py-2 text-center text-xs font-semibold";
+        t.textContent = "🔴 " + (msg || "Kitchen is paused for instant orders — Pre-Order slots are open!");
+      } else {
+        b.className = "hidden";
+      }
+    }
+
     function refreshQrMenuUI() {
       updateBrandAndHeaderUI();
+      updateQrKitchenStatusBanner();
       renderQrCategories();
       renderQrMenuList();
       updateQrCartBarAndDrawer();

@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2A1810" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>HARE KRISHNA — Pure Vegetarian Sattvic Restaurant | Rajpura, Punjab</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   
@@ -102,6 +106,10 @@
       </nav>
 
       <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <button type="button" onclick="openOrderTrackerModal()" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-full bg-white hover:bg-saffron-100 text-earthy-900 font-semibold text-xs sm:text-sm transition border border-saffron-500/30" title="Track Live Order / Order Again">
+          <span>📍</span>
+          <span class="hidden md:inline">Track</span>
+        </button>
         <button type="button" onclick="toggleCartDrawer(true)" class="relative inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-full bg-saffron-100 hover:bg-saffron-200 text-earthy-900 font-semibold text-sm transition border border-saffron-500/30" aria-label="View Order Tray">
           <svg class="w-4 h-4 text-saffron-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
           <span class="hidden sm:inline">Order Tray</span>
@@ -128,6 +136,8 @@
         <a href="#menu" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-lg bg-saffron-100 text-saffron-700 font-semibold">Full Menu</a>
         <a href="#why-us" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-lg hover:bg-saffron-100">Why Us</a>
         <a href="#reviews" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-lg hover:bg-saffron-100">Reviews</a>
+        <button type="button" onclick="toggleMobileMenu(false); openOrderTrackerModal();" class="px-3 py-2.5 rounded-lg bg-emerald-50 text-emerald-900 font-semibold text-left">📍 Track / Reorder</button>
+        <button type="button" onclick="toggleMobileMenu(false); triggerCustomerPwaInstall();" class="px-3 py-2.5 rounded-lg bg-amber-100 text-earthy-900 font-semibold text-left">📲 Install App</button>
         <a href="#contact" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-lg hover:bg-saffron-100">Contact</a>
       </div>
       <button type="button" onclick="toggleMobileMenu(false); triggerHeroWhatsAppOrder();" class="w-full py-3 rounded-xl bg-sattvic-700 text-white font-semibold text-sm flex items-center justify-center gap-2">
@@ -135,6 +145,23 @@
       </button>
     </div>
   </header>
+  <!-- LIVE KITCHEN STATUS BANNER (BUSY / PAUSED) -->
+  <div id="kitchenStatusBanner" class="hidden bg-amber-100 border-b border-amber-400/50 text-amber-950 px-4 py-2.5 text-center text-xs sm:text-sm font-semibold">
+    <span id="kitchenStatusBannerText"></span>
+  </div>
+  <!-- 1-CLICK ORDER AGAIN / RECENT ORDER BAR -->
+  <div id="quickReorderStrip" class="hidden bg-emerald-50/95 border-b border-emerald-600/20 px-4 py-2">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white font-bold text-[10px]">RECENT</span>
+        <span id="quickReorderText" class="font-semibold text-earthy-900 truncate"></span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openOrderTrackerModal()" class="px-3 py-1 rounded-full bg-white border border-emerald-600/30 text-emerald-900 font-bold hover:bg-emerald-100 transition">📍 Track Live</button>
+        <button type="button" onclick="reorderFromHistory(0)" class="px-3 py-1 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition">🔁 Order Again</button>
+      </div>
+    </div>
+  </div>
 
   <!-- HERO SECTION -->
   <section id="home" class="relative overflow-hidden bg-earthy-950 text-saffron-50">
@@ -550,6 +577,15 @@
       <!-- Selected Items -->
       <div id="cartItemsContainer" class="space-y-2.5"></div>
 
+      <!-- 1-Tap Quick Add-ons (Upsell) -->
+      <div id="cartUpsellSection" class="p-3.5 rounded-2xl bg-amber-50/90 border border-saffron-500/30 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-earthy-900">✨ Add Fresh Sides (1-Tap)</span>
+          <span class="text-[10px] text-sattvic-700 font-semibold">Complete your meal</span>
+        </div>
+        <div id="cartUpsellChips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
       <!-- Promo / Coupon Code Box -->
       <div class="p-3.5 rounded-2xl bg-white border gold-border space-y-2">
         <div class="flex items-center justify-between">
@@ -596,6 +632,18 @@
           </div>
         </div>
 
+        <div>
+          <label for="customerDeliverySlot" class="block text-[11px] font-semibold text-earthy-800 mb-1">Delivery Time / Pre-Order Slot</label>
+          <select id="customerDeliverySlot" onchange="saveCustomerDetailsToStorage()" class="w-full px-3 py-2 rounded-xl bg-white border gold-border text-xs font-semibold text-earthy-900 focus:outline-none focus:ring-2 focus:ring-saffron-500">
+            <option value="Deliver Now (30-45 mins)">⚡ Deliver Now (30–45 mins)</option>
+            <option value="Pre-Order: Today Lunch (12:30 PM - 2:00 PM)">📅 Today Lunch (12:30 PM – 2:00 PM)</option>
+            <option value="Pre-Order: Today Evening (5:00 PM - 6:30 PM)">📅 Today Evening (5:00 PM – 6:30 PM)</option>
+            <option value="Pre-Order: Today Dinner (7:30 PM - 9:30 PM)">📅 Today Dinner (7:30 PM – 9:30 PM)</option>
+            <option value="Pre-Order: Tomorrow Lunch (12:30 PM - 2:00 PM)">📅 Tomorrow Lunch (12:30 PM – 2:00 PM)</option>
+            <option value="Pre-Order: Tomorrow Dinner (7:30 PM - 9:30 PM)">📅 Tomorrow Dinner (7:30 PM – 9:30 PM)</option>
+          </select>
+        </div>
+
         <div id="deliveryAddressWrapper" class="space-y-2">
           <div>
             <label for="customerAddress" class="block text-[11px] font-semibold text-earthy-800 mb-1">Complete Delivery Address & Landmark *</label>
@@ -634,7 +682,14 @@
           <a id="checkoutUpiPayLink" href="upi://pay" class="hidden w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-xs transition">
             📲 Pay Now via GPay / UPI App
           </a>
-          <p class="text-[11px] text-earthy-800/75 leading-snug">Scan QR or pay via UPI app, then share payment screenshot with your WhatsApp order (or scan on delivery).</p>
+          <div class="pt-2 border-t border-emerald-600/20 space-y-2 text-left">
+            <input type="text" id="customerUpiUtr" maxlength="20" placeholder="Enter UPI UTR / Ref No. (last 4–12 digits, optional)" class="w-full px-3 py-1.5 rounded-xl bg-white border border-emerald-600/30 text-xs font-mono text-earthy-900 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <label class="flex items-center gap-2 text-[11px] font-bold text-emerald-900 cursor-pointer">
+              <input type="checkbox" id="customerUpiPaidCheck" class="w-4 h-4 accent-emerald-700 rounded" />
+              <span>✅ I have completed the UPI payment</span>
+            </label>
+          </div>
+          <p class="text-[11px] text-earthy-800/75 leading-snug">Scan QR or pay via UPI app, optionally enter UTR above, or pay on delivery.</p>
         </div>
 
         <div>
@@ -679,6 +734,31 @@
       </div>
     </div>
   </aside>
+  <!-- LIVE ORDER TRACKER & 1-CLICK REORDER MODAL -->
+  <div id="orderTrackerModal" class="fixed inset-0 bg-earthy-950/75 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-saffron-50 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border gold-border space-y-4 my-auto">
+      <div class="flex items-center justify-between gap-2 border-b gold-border pb-3">
+        <div>
+          <h3 class="font-display text-2xl font-bold text-earthy-900">📍 Track Live Order</h3>
+          <p class="text-[11px] text-earthy-800/70">Real-time kitchen status & 1-click reorder history</p>
+        </div>
+        <button type="button" onclick="closeOrderTrackerModal()" class="w-8 h-8 rounded-full bg-saffron-100 hover:bg-saffron-200 text-earthy-900 font-bold text-lg leading-none">×</button>
+      </div>
+
+      <div class="flex gap-2">
+        <input type="text" id="trackOrderIdInput" placeholder="Enter Order ID (e.g. HK-2075)" class="flex-1 px-3 py-2 rounded-xl bg-white border gold-border text-xs font-mono uppercase text-earthy-900 focus:outline-none focus:ring-2 focus:ring-saffron-500" />
+        <button type="button" onclick="startLiveOrderTracking()" class="px-4 py-2 rounded-xl bg-sattvic-700 hover:bg-sattvic-800 text-white text-xs font-bold transition shrink-0">Track</button>
+      </div>
+
+      <div id="liveTrackerResultBox" class="hidden p-4 rounded-2xl bg-white border gold-border space-y-3"></div>
+
+      <div class="space-y-2 pt-1">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-earthy-800">🔁 Your Recent Orders (1-Click Order Again)</h4>
+        <div id="customerOrderHistoryList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toastNotification" class="fixed bottom-20 right-5 z-50 hidden bg-earthy-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-saffron-500/50 text-xs font-semibold flex items-center gap-2.5">
     <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -794,6 +874,14 @@
       adminPassword: "admin123",
       upiId: "",
       upiQrImage: "",
+      kitchenStatus: "open",
+      kitchenStatusMessage: "",
+      upsellItems: [
+        { id: "addon_roti", name: "Tawa Roti (1 pc)", price: 15 },
+        { id: "addon_broti", name: "Butter Tawa Roti", price: 20 },
+        { id: "addon_raita", name: "Boondi Raita", price: 40 },
+        { id: "addon_chaas", name: "Masala Chaas", price: 30 }
+      ],
       showUpiQr: true
 
     };
@@ -848,6 +936,9 @@
     const LS_FIREBASE_KEY = "hareKrishnaFirebaseConfig";
     const LS_CART_KEY = "hareKrishnaCartV2";
     const LS_CUST_KEY = "hareKrishnaCustomerInfoV2";
+    const LS_HISTORY_KEY = "hareKrishnaCustomerHistory";
+    let activeTrackerUnsub = null;
+    let deferredCustomerPwaPrompt = null;
 
     // ============= 1. NORMALIZE & LOAD DATA =============
     function normalizeDish(dish, idx) {
@@ -1576,6 +1667,8 @@
       }
       saveCustomerDetailsToStorage();
       updateCartUI();
+      updateKitchenStatusBannerUI();
+      renderQuickReorderStrip();
     }
 
     function addToCart(dishId, portion = "Full") {
@@ -1664,6 +1757,11 @@
       let itemsSubtotal = 0;
 
       Object.entries(cart).forEach(([key, entry]) => {
+        if (entry && entry.isAddon && entry.qty > 0) {
+          totalCount += entry.qty;
+          itemsSubtotal += (Number(entry.unitPrice) || 0) * entry.qty;
+          return;
+        }
         const item = MENU_ITEMS.find(m => m.id === Number(entry.dishId));
         if (item && item.inStock !== false && entry.qty > 0) {
           const unitPrice = getDishPriceForPortion(item, entry.portion);
@@ -1854,10 +1952,31 @@
             <p class="font-display text-2xl font-bold text-earthy-900">Your Order Tray is Empty</p>
             <p class="text-xs text-earthy-800/70">Select Half or Full portions from our Sattvic menu to start your order.</p>
           </div>`;
+        renderCartUpsellChips();
+        updateUpiPaymentBoxUI();
         return;
       }
 
       container.innerHTML = Object.entries(cart).map(([cartKey, entry]) => {
+        if (entry && entry.isAddon) {
+          const lineTotal = (Number(entry.unitPrice) || 0) * entry.qty;
+          return `
+            <div class="p-3 rounded-2xl bg-amber-50/70 border border-saffron-500/30 flex items-center justify-between gap-3 shadow-2xs">
+              <div class="w-10 h-10 rounded-xl bg-saffron-100 flex items-center justify-center text-lg shrink-0">✨</div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <h4 class="font-bold text-earthy-900 text-xs sm:text-sm truncate">${entry.name}</h4>
+                  <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Add-on</span>
+                </div>
+                <p class="text-xs text-earthy-800/70">₹${entry.unitPrice} × ${entry.qty} = <strong class="text-saffron-700">₹${lineTotal}</strong></p>
+              </div>
+              <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-xl border gold-border">
+                <button type="button" onclick="changeCartQty('${cartKey}', -1)" class="w-6 h-6 rounded-lg bg-saffron-50 hover:bg-saffron-200 text-earthy-900 font-bold text-xs flex items-center justify-center">−</button>
+                <span class="text-xs font-bold w-5 text-center">${entry.qty}</span>
+                <button type="button" onclick="changeCartQty('${cartKey}', 1)" class="w-6 h-6 rounded-lg bg-saffron-50 hover:bg-saffron-200 text-earthy-900 font-bold text-xs flex items-center justify-center">+</button>
+              </div>
+            </div>`;
+        }
         const item = MENU_ITEMS.find(m => m.id === Number(entry.dishId));
         if (!item) return "";
         const unitPrice = getDishPriceForPortion(item, entry.portion);
@@ -1880,7 +1999,8 @@
             </div>
           </div>`;
       }).join("");
-          updateUpiPaymentBoxUI();
+      renderCartUpsellChips();
+      updateUpiPaymentBoxUI();
     }
 
     function toggleCartDrawer(open) {
@@ -2046,6 +2166,15 @@
       const paymentMode = document.getElementById("customerPaymentMode")?.value || "UPI / QR Scan on Delivery";
       const custAddr = document.getElementById("customerAddress")?.value.trim() || "";
       const custNote = document.getElementById("customerOrderNote")?.value.trim() || "None";
+      const deliverySlot = document.getElementById("customerDeliverySlot")?.value || "Deliver Now (30-45 mins)";
+      const upiUtr = (document.getElementById("customerUpiUtr")?.value || "").trim();
+      const upiPaidConfirmed = Boolean(document.getElementById("customerUpiPaidCheck")?.checked);
+
+      if ((RESTAURANT_CONFIG.kitchenStatus || "open") === "paused" && deliverySlot.toLowerCase().includes("now")) {
+        showToast("Kitchen is currently paused. Please select a Pre-Order slot above!");
+        document.getElementById("customerDeliverySlot")?.focus();
+        return;
+      }
 
       if (!custName) {
         showToast("Please enter your Name");
@@ -2066,6 +2195,20 @@
       const orderId = "HK-" + Math.floor(1000 + Math.random() * 9000);
       const orderItems = [];
       const lines = entries.map(entry => {
+        if (entry && entry.isAddon) {
+          const u = Number(entry.unitPrice) || 0;
+          const sub = u * entry.qty;
+          orderItems.push({
+            isAddon: true,
+            addonId: entry.addonId,
+            name: entry.name,
+            portion: "Add-on",
+            qty: entry.qty,
+            unitPrice: u,
+            lineTotal: sub
+          });
+          return `• ${entry.qty}x *${entry.name} (Add-on)* — ₹${sub}`;
+        }
         const dish = MENU_ITEMS.find(m => m.id === Number(entry.dishId));
         if (!dish) return "";
         const hasHalf = Number(dish.halfPrice) > 0;
@@ -2073,6 +2216,7 @@
         const sub = unitPrice * entry.qty;
         const portionTag = hasHalf ? ` (${entry.portion})` : "";
         orderItems.push({
+          dishId: dish.id,
           name: dish.name,
           portion: hasHalf ? entry.portion : "Full",
           qty: entry.qty,
@@ -2091,6 +2235,9 @@
         address: orderType === "Home Delivery" ? custAddr : orderType,
         locationUrl: orderType === "Home Delivery" ? ((document.getElementById("customerMapLink")?.value.trim()) || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(custAddr + ", " + (RESTAURANT_CONFIG.location || "Rajpura, Punjab"))}`) : "",
         hasExactGps: Boolean(orderType === "Home Delivery" && document.getElementById("customerMapLink")?.value.trim()),
+        deliverySlot,
+        upiUtr,
+        upiPaidConfirmed,
         note: custNote,
         items: orderItems,
         itemsSubtotal: bill.itemsSubtotal,
@@ -2104,6 +2251,7 @@
 
       // Log order to Admin Panel Live Orders Feed
       saveOrderToLiveAdminFeed(orderRecord);
+      saveOrderToCustomerHistory(orderRecord);
 
       const messageLines = [
         `Namaste *${RESTAURANT_CONFIG.name}* (${RESTAURANT_CONFIG.location})! 🙏`,
@@ -2119,7 +2267,8 @@
         `*Customer Name:* ${custName}`,
         `*Mobile Number:* +91 ${custPhone}`,
         `*Order Type:* ${orderType}`,
-        `*Payment Mode:* ${paymentMode}`,
+        `*Delivery Slot:* ${deliverySlot}`,
+        `*Payment Mode:* ${paymentMode}${upiPaidConfirmed ? ' (✅ Paid)' : ''}${upiUtr ? ' | UTR: ' + upiUtr : ''}`,
         ...(orderType === "Home Delivery" ? [`*Delivery Address:* ${custAddr}`, `📍 *Google Maps Location:* ${orderRecord.locationUrl}`] : []),
         `*Cooking Note:* ${custNote}`,
         `*Kitchen Standard:* 100% Sattvic (No Onion, No Garlic)`
@@ -2184,6 +2333,268 @@
     } else {
       bootApp();
     }
+
+    // ============= LIVE KITCHEN STATUS BANNER (BUSY / PAUSED) =============
+    function updateKitchenStatusBannerUI() {
+      const banner = document.getElementById("kitchenStatusBanner");
+      const textEl = document.getElementById("kitchenStatusBannerText");
+      if (!banner || !textEl) return;
+      const st = RESTAURANT_CONFIG.kitchenStatus || "open";
+      const customMsg = (RESTAURANT_CONFIG.kitchenStatusMessage || "").trim();
+      if (st === "busy") {
+        banner.className = "bg-amber-100 border-b border-amber-400/60 text-amber-950 px-4 py-2.5 text-center text-xs sm:text-sm font-semibold";
+        textEl.textContent = "🟡 " + (customMsg || "Kitchen is currently busy — Delivery may take 45–60 mins, or choose a Pre-Order slot!");
+      } else if (st === "paused") {
+        banner.className = "bg-red-100 border-b border-red-400/60 text-red-950 px-4 py-2.5 text-center text-xs sm:text-sm font-semibold";
+        textEl.textContent = "🔴 " + (customMsg || "Kitchen is currently paused for instant orders — You can book a Pre-Order slot for later!");
+      } else {
+        banner.className = "hidden";
+      }
+    }
+
+    // ============= 1-TAP CART ADD-ONS (UPSELL) =============
+    function renderCartUpsellChips() {
+      const sec = document.getElementById("cartUpsellSection");
+      const wrap = document.getElementById("cartUpsellChips");
+      if (!sec || !wrap) return;
+      const list = Array.isArray(RESTAURANT_CONFIG.upsellItems) ? RESTAURANT_CONFIG.upsellItems : [];
+      if (list.length === 0) {
+        sec.classList.add("hidden");
+        return;
+      }
+      sec.classList.remove("hidden");
+      wrap.innerHTML = list.map((item, idx) => `
+        <button type="button" onclick="addUpsellToCart(${idx})" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-saffron-100 border border-saffron-500/40 text-[11px] font-bold text-earthy-900 shadow-2xs transition flex items-center gap-1">
+          <span>+ ${escapeHtmlText(item.name)}</span>
+          <span class="text-sattvic-700 font-mono">₹${item.price}</span>
+        </button>
+      `).join("");
+    }
+
+    function addUpsellToCart(idx) {
+      const list = Array.isArray(RESTAURANT_CONFIG.upsellItems) ? RESTAURANT_CONFIG.upsellItems : [];
+      const item = list[idx];
+      if (!item) return;
+      const key = "addon_" + (item.id || idx);
+      if (cart[key]) {
+        cart[key].qty += 1;
+      } else {
+        cart[key] = { isAddon: true, addonId: key, name: item.name, unitPrice: Number(item.price) || 0, portion: "Add-on", qty: 1 };
+      }
+      saveCartToStorage();
+      updateCartUI();
+      showToast(`Added ${item.name} (₹${item.price}) to tray!`);
+    }
+
+    // ============= CUSTOMER ORDER HISTORY & 1-CLICK ORDER AGAIN =============
+    function getCustomerOrderHistory() {
+      try {
+        const raw = localStorage.getItem(LS_HISTORY_KEY);
+        return raw ? (JSON.parse(raw) || []) : [];
+      } catch (e) { return []; }
+    }
+
+    function saveOrderToCustomerHistory(orderRecord) {
+      const hist = getCustomerOrderHistory().filter(o => o.orderId !== orderRecord.orderId);
+      hist.unshift(orderRecord);
+      try { localStorage.setItem(LS_HISTORY_KEY, JSON.stringify(hist.slice(0, 8))); } catch (e) {}
+      renderQuickReorderStrip();
+    }
+
+    function renderQuickReorderStrip() {
+      const strip = document.getElementById("quickReorderStrip");
+      const text = document.getElementById("quickReorderText");
+      if (!strip || !text) return;
+      const hist = getCustomerOrderHistory();
+      if (hist.length === 0) {
+        strip.classList.add("hidden");
+        return;
+      }
+      const last = hist[0];
+      const summary = (last.items || []).map(i => `${i.qty}x ${i.name}`).slice(0, 2).join(", ");
+      text.textContent = `Last Order #${last.orderId}: ${summary} (₹${last.grandTotal})`;
+      strip.classList.remove("hidden");
+    }
+
+    function reorderFromHistory(idx) {
+      const hist = getCustomerOrderHistory();
+      const order = hist[idx];
+      if (!order || !Array.isArray(order.items)) return;
+      let added = 0;
+      order.items.forEach(it => {
+        if (it.isAddon) {
+          const k = it.addonId || ("addon_" + it.name);
+          cart[k] = { isAddon: true, addonId: k, name: it.name, unitPrice: Number(it.unitPrice) || 0, portion: "Add-on", qty: Number(it.qty) || 1 };
+          added++;
+        } else {
+          const dish = MENU_ITEMS.find(m => m.id === Number(it.dishId) || m.name === it.name);
+          if (dish && dish.inStock !== false) {
+            const p = it.portion || "Full";
+            const k = `${dish.id}__${p}`;
+            cart[k] = { dishId: dish.id, portion: p, qty: Number(it.qty) || 1 };
+            added++;
+          }
+        }
+      });
+      if (added > 0) {
+        saveCartToStorage();
+        updateCartUI();
+        closeOrderTrackerModal();
+        toggleCartDrawer(true);
+        showToast(`Loaded ${added} item(s) from #${order.orderId} into your tray!`);
+      } else {
+        showToast("Items from that order are currently unavailable.");
+      }
+    }
+
+    // ============= LIVE ORDER TRACKING MODAL (FIREBASE REAL-TIME) =============
+    function openOrderTrackerModal(prefillId) {
+      const modal = document.getElementById("orderTrackerModal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      const hist = getCustomerOrderHistory();
+      const inp = document.getElementById("trackOrderIdInput");
+      if (inp) {
+        inp.value = prefillId || (hist[0]?.orderId || "");
+      }
+      renderCustomerOrderHistoryModalList();
+      if (inp && inp.value.trim()) {
+        startLiveOrderTracking();
+      }
+    }
+
+    function closeOrderTrackerModal() {
+      const modal = document.getElementById("orderTrackerModal");
+      if (modal) modal.classList.add("hidden");
+      if (typeof activeTrackerUnsub === "function") {
+        activeTrackerUnsub();
+        activeTrackerUnsub = null;
+      }
+    }
+
+    function renderCustomerOrderHistoryModalList() {
+      const listEl = document.getElementById("customerOrderHistoryList");
+      if (!listEl) return;
+      const hist = getCustomerOrderHistory();
+      if (hist.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-earthy-800/60 bg-white p-3 rounded-xl border gold-border">Your recent orders will appear here for 1-click live tracking & reordering.</p>`;
+        return;
+      }
+      listEl.innerHTML = hist.map((o, idx) => {
+        const dt = o.createdAt ? new Date(o.createdAt).toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : "";
+        const itemsTxt = (o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ");
+        return `
+          <div class="p-3 rounded-xl bg-white border gold-border space-y-1.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono font-bold text-earthy-900">#${o.orderId}</span>
+              <span class="text-[10px] text-earthy-800/60">${dt}</span>
+            </div>
+            <p class="text-earthy-800/80 truncate">${itemsTxt}</p>
+            <div class="flex items-center justify-between pt-1">
+              <span class="font-bold text-saffron-700">₹${o.grandTotal}</span>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="document.getElementById('trackOrderIdInput').value='${o.orderId}'; startLiveOrderTracking();" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-earthy-900 font-bold text-[11px]">📍 Track</button>
+                <button type="button" onclick="reorderFromHistory(${idx})" class="px-2.5 py-1 rounded-lg bg-sattvic-700 hover:bg-sattvic-800 text-white font-bold text-[11px]">🔁 Order Again</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTrackedOrderCard(order) {
+      const box = document.getElementById("liveTrackerResultBox");
+      if (!box) return;
+      box.classList.remove("hidden");
+      if (!order) {
+        box.innerHTML = `<p class="text-xs text-red-700 font-semibold text-center">Order not found in live feed (it may have been completed & archived, or check the Order ID).</p>`;
+        return;
+      }
+      const steps = ["New", "Preparing", "Out for Delivery", "Completed"];
+      const labels = ["Received", "Preparing", "On the Way", "Delivered"];
+      const curIdx = Math.max(0, steps.indexOf(order.status || "New"));
+      const stepsHtml = steps.map((s, i) => `
+        <div class="flex-1 text-center">
+          <div class="w-6 h-6 mx-auto rounded-full flex items-center justify-center text-[11px] font-bold ${i <= curIdx ? 'bg-emerald-700 text-white shadow' : 'bg-stone-200 text-stone-500'}">${i <= curIdx ? '✓' : (i + 1)}</div>
+          <span class="block text-[10px] font-bold mt-1 ${i <= curIdx ? 'text-emerald-900' : 'text-stone-400'}">${labels[i]}</span>
+        </div>
+      `).join("");
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2 border-b gold-border pb-2">
+          <span class="font-mono font-bold text-sm text-earthy-900">#${order.orderId}</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">${order.status || 'New'}</span>
+        </div>
+        <div class="flex items-start justify-between gap-1 py-1">${stepsHtml}</div>
+        ${order.deliverySlot ? `<p class="text-[11px] font-semibold text-purple-900 bg-purple-50 px-2.5 py-1 rounded-lg">📅 ${order.deliverySlot}</p>` : ''}
+        <div class="text-xs text-earthy-800/85 space-y-0.5">
+          ${(order.items || []).map(i => `<div class="flex justify-between"><span>${i.qty}x ${i.name}</span><span class="font-semibold">₹${i.lineTotal}</span></div>`).join("")}
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t gold-border text-xs font-bold">
+          <span>Total (${order.paymentMode || 'UPI/Cash'})</span>
+          <span class="text-emerald-800 text-base">₹${order.grandTotal}</span>
+        </div>
+      `;
+    }
+
+    function startLiveOrderTracking() {
+      const raw = (document.getElementById("trackOrderIdInput")?.value || "").trim().toUpperCase().replace(/^#/, "");
+      if (!raw) {
+        showToast("Please enter an Order ID (e.g. HK-2075)");
+        return;
+      }
+      if (typeof activeTrackerUnsub === "function") {
+        activeTrackerUnsub();
+        activeTrackerUnsub = null;
+      }
+      const box = document.getElementById("liveTrackerResultBox");
+      if (box) {
+        box.classList.remove("hidden");
+        box.innerHTML = `<p class="text-xs text-center text-earthy-800/70">Checking live status for #${raw}...</p>`;
+      }
+      if (firestoreDb) {
+        activeTrackerUnsub = firestoreDb.collection("hareKrishnaOrders").doc(raw).onSnapshot((doc) => {
+          if (doc.exists) {
+            renderTrackedOrderCard(doc.data());
+          } else {
+            const localMatch = getCustomerOrderHistory().find(o => o.orderId === raw);
+            if (localMatch) {
+              renderTrackedOrderCard({ ...localMatch, status: "Completed" });
+            } else {
+              renderTrackedOrderCard(null);
+            }
+          }
+        }, () => {
+          const localMatch = getCustomerOrderHistory().find(o => o.orderId === raw);
+          renderTrackedOrderCard(localMatch || null);
+        });
+      } else {
+        const localMatch = getCustomerOrderHistory().find(o => o.orderId === raw);
+        renderTrackedOrderCard(localMatch || null);
+      }
+    }
+
+    // ============= PWA INSTALL & SERVICE WORKER =============
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredCustomerPwaPrompt = e;
+    });
+    async function triggerCustomerPwaInstall() {
+      if (deferredCustomerPwaPrompt) {
+        deferredCustomerPwaPrompt.prompt();
+        const choice = await deferredCustomerPwaPrompt.userChoice;
+        deferredCustomerPwaPrompt = null;
+        if (choice.outcome === "accepted") showToast("Hare Krishna Kitchen App installed!");
+      } else {
+        showToast("Tap Chrome Menu (⋮) → 'Add to Home screen' to install!");
+      }
+    }
+
   </script>
 </body>
 </html>

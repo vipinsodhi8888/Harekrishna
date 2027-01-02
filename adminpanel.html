@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1C1917">
+  <link rel="manifest" href="admin-manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <title>Hare Krishna Restaurant — Pro Cloud Admin Panel</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -62,26 +66,46 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
           <span>Firebase Cloud Setup</span>
         </button>
-        <a href="https://harekrishna-rajpura.netlify.app" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow">
+        <button type="button" id="btnInstallAdminPwa" onclick="triggerPwaInstall()" class="px-3.5 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-emerald-300 text-xs font-bold border border-emerald-500/30 transition flex items-center gap-1.5">
+          <span>📲 Install App</span>
+        </button>
+        <a href="https://harekrishna.vipinsodhi8888.workers.dev/" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow">
           <span>Live Website ↗</span>
         </a>
       </div>
     </div>
 
+    <!-- 1-Tap Kitchen Live Status Bar -->
+    <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-amber-600/25 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-stone-600 mr-1">Kitchen Status:</span>
+        <button type="button" id="ksBtnOpen" onclick="setKitchenStatus('open')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition bg-emerald-700 text-white border-emerald-700">🟢 Open</button>
+        <button type="button" id="ksBtnBusy" onclick="setKitchenStatus('busy')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100">🟡 Busy</button>
+        <button type="button" id="ksBtnPaused" onclick="setKitchenStatus('paused')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition bg-red-50 text-red-800 border-red-300 hover:bg-red-100">🔴 Paused / Closed</button>
+      </div>
+      <div class="flex items-center gap-2 flex-1 max-w-xl">
+        <input type="text" id="kitchenStatusMsgInput" placeholder="Custom notice when Busy/Paused (e.g. Back in 30 mins — Pre-orders open!)" class="flex-1 px-3 py-1.5 rounded-xl bg-amber-50/60 border border-amber-600/25 text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        <button type="button" onclick="saveKitchenStatusMsg()" class="px-3.5 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold shrink-0">Update Notice</button>
+      </div>
+    </div>
+
     <!-- Navigation Tabs -->
     <div class="flex items-center gap-2 overflow-x-auto bg-white p-2 rounded-2xl border border-amber-600/20 shadow-xs">
-      <button type="button" id="tabBtnOrders" onclick="switchAdminTab('orders')" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-stone-900 text-white shadow">
+      <button type="button" id="tabBtnOrders" onclick="switchAdminTab('orders')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-stone-900 text-white shadow whitespace-nowrap shrink-0">
         <span>🔔 Live Orders</span>
         <span id="newOrdersBadgeCount" class="px-2 py-0.5 rounded-full text-[11px] bg-red-600 text-white">0</span>
       </button>
-      <button type="button" id="tabBtnMenu" onclick="switchAdminTab('menu')" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-stone-700 hover:bg-amber-100/60">
-        🍲 Menu & Half/Full Manager (<span id="tabMenuCount">15</span>)
+      <button type="button" id="tabBtnSales" onclick="switchAdminTab('sales')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-stone-700 hover:bg-amber-100/60 whitespace-nowrap shrink-0">
+        <span>📊 Sales & Reports</span>
       </button>
-      <button type="button" id="tabBtnContent" onclick="switchAdminTab('content')" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-stone-700 hover:bg-amber-100/60 whitespace-nowrap">
-        🎨 Website Content & Reviews
+      <button type="button" id="tabBtnMenu" onclick="switchAdminTab('menu')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-stone-700 hover:bg-amber-100/60 whitespace-nowrap shrink-0">
+        <span>🍲 Menu Manager (<span id="tabMenuCount">15</span>)</span>
       </button>
-      <button type="button" id="tabBtnSettings" onclick="switchAdminTab('settings')" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-stone-700 hover:bg-amber-100/60 whitespace-nowrap">
-        ⚙️ Brand, Delivery, Coupons & Security
+      <button type="button" id="tabBtnContent" onclick="switchAdminTab('content')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-stone-700 hover:bg-amber-100/60 whitespace-nowrap shrink-0">
+        <span>🎨 Website Content & Reviews</span>
+      </button>
+      <button type="button" id="tabBtnSettings" onclick="switchAdminTab('settings')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-stone-700 hover:bg-amber-100/60 whitespace-nowrap shrink-0">
+        <span>⚙️ Settings, UPI & Add-ons</span>
       </button>
     </div>
 
@@ -110,6 +134,60 @@
 
       <div id="liveOrdersContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
+
+    <!-- =====================================================================
+         TAB 2: DAILY / WEEKLY / MONTHLY SALES & REVENUE DASHBOARD 📊
+         ===================================================================== -->
+    <section id="tabPanelSales" class="hidden space-y-5">
+      <div class="bg-white p-5 rounded-3xl border border-amber-600/20 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-stone-900">Sales & Revenue Dashboard 📊</h2>
+          <p class="text-xs text-stone-600 mt-0.5">Permanent record of completed orders (preserved even after Clear Completed).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-amber-50 p-1 border border-amber-600/20">
+            <button type="button" id="salesFilterToday" onclick="setSalesPeriod('today')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-900 text-white">Today</button>
+            <button type="button" id="salesFilter7d" onclick="setSalesPeriod('7d')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-stone-700 hover:bg-amber-100">7 Days</button>
+            <button type="button" id="salesFilter30d" onclick="setSalesPeriod('30d')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-stone-700 hover:bg-amber-100">This Month</button>
+            <button type="button" id="salesFilterAll" onclick="setSalesPeriod('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-stone-700 hover:bg-amber-100">All Time</button>
+          </div>
+          <button type="button" onclick="exportSalesCsv()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs transition">
+            ⬇️ Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white p-4 rounded-2xl border border-amber-600/20 shadow-xs">
+          <span class="text-[11px] font-bold uppercase text-stone-500">Total Revenue</span>
+          <p id="salesKpiRevenue" class="font-display text-3xl font-bold text-emerald-800 mt-1">₹0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-amber-600/20 shadow-xs">
+          <span class="text-[11px] font-bold uppercase text-stone-500">Total Orders</span>
+          <p id="salesKpiOrders" class="font-display text-3xl font-bold text-stone-900 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-amber-600/20 shadow-xs">
+          <span class="text-[11px] font-bold uppercase text-stone-500">UPI / Online</span>
+          <p id="salesKpiUpi" class="font-display text-3xl font-bold text-amber-700 mt-1">₹0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-amber-600/20 shadow-xs">
+          <span class="text-[11px] font-bold uppercase text-stone-500">Cash / COD</span>
+          <p id="salesKpiCod" class="font-display text-3xl font-bold text-blue-800 mt-1">₹0</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="bg-white p-5 rounded-3xl border border-amber-600/20 shadow-xs space-y-3">
+          <h3 class="font-display text-xl font-bold text-stone-900">🏆 Top Selling Dishes</h3>
+          <div id="salesTopDishesList" class="space-y-2 text-xs"></div>
+        </div>
+        <div class="lg:col-span-2 bg-white p-5 rounded-3xl border border-amber-600/20 shadow-xs space-y-3">
+          <h3 class="font-display text-xl font-bold text-stone-900">🧾 Completed Orders Ledger</h3>
+          <div id="salesLedgerList" class="space-y-2 max-h-96 overflow-y-auto pr-1 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
 
     <!-- =====================================================================
          TAB 2: MENU MANAGER (HALF/FULL, CAMERA PHOTO UPLOAD, STOCK & FEATURED)
@@ -391,6 +469,22 @@
                 </div>
               </div>
             </div>
+          </div>
+
+          <!-- Quick Cart Add-ons (Upsell) Manager -->
+          <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-600/25 space-y-3">
+            <div>
+              <h4 class="text-sm font-bold text-stone-900">✨ Quick Cart Add-ons (Upsell)</h4>
+              <p class="text-[11px] text-stone-600">1-tap "+ Add" chips shown inside Customer Order Tray (e.g. Tawa Roti, Boondi Raita, Chaas).</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input type="text" id="newUpsellName" placeholder="Item name (e.g. Tawa Roti)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white border border-amber-600/30 text-xs" />
+              <div class="flex gap-2">
+                <input type="number" id="newUpsellPrice" placeholder="₹ Price" class="w-full px-3 py-2 rounded-xl bg-white border border-amber-600/30 text-xs font-bold" />
+                <button type="button" onclick="addUpsellItem()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0">+ Add</button>
+              </div>
+            </div>
+            <div id="adminUpsellList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           </div>
 
           <!-- Admin Password & Full JSON Backup -->
@@ -756,6 +850,10 @@
     const LS_SETTINGS_KEY = "hareKrishnaSettings";
     const LS_ORDERS_KEY = "hareKrishnaLiveOrders";
     const LS_FIREBASE_KEY = "hareKrishnaFirebaseConfig";
+    const LS_SALES_KEY = "hareKrishnaSalesArchive";
+    let salesArchive = [];
+    let currentSalesPeriod = "today";
+    let deferredPwaPrompt = null;
 
     const defaultDishes = [
       { id: 1, name: "Bedmi Puri with Aloo Sabzi", price: 99, halfPrice: 0, category: "Puri & Breads", featured: true, inStock: true, badge: "Braj Classic", image: DISH_IMAGES.bedmiPuri, description: "Crisp golden urad-dal spiced Bedmi Puris served with traditional temple-style hing-jeera Aloo Sabzi slow-simmered without onion or garlic." },
@@ -866,7 +964,15 @@
       adminPassword: "admin123",
       upiId: "",
       upiQrImage: "",
-      showUpiQr: true
+      showUpiQr: true,
+      kitchenStatus: "open",
+      kitchenStatusMessage: "",
+      upsellItems: [
+        { id: "addon_roti", name: "Tawa Roti (1 pc)", price: 15 },
+        { id: "addon_broti", name: "Butter Tawa Roti", price: 20 },
+        { id: "addon_raita", name: "Boondi Raita", price: 40 },
+        { id: "addon_chaas", name: "Masala Chaas", price: 30 }
+      ]
 
     };
 
@@ -988,19 +1094,20 @@
     });
 
     function switchAdminTab(tabName) {
-      const tabs = ["orders", "menu", "content", "settings"];
+      const tabs = ["orders", "sales", "menu", "content", "settings"];
       tabs.forEach(t => {
         const panel = document.getElementById("tabPanel" + t.charAt(0).toUpperCase() + t.slice(1));
         const btn = document.getElementById("tabBtn" + t.charAt(0).toUpperCase() + t.slice(1));
         if (panel) panel.classList.toggle("hidden", t !== tabName);
         if (btn) {
           if (t === tabName) {
-            btn.className = "px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-stone-900 text-white shadow";
+            btn.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-stone-900 text-white shadow whitespace-nowrap shrink-0";
           } else {
-            btn.className = "px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 text-stone-700 hover:bg-amber-100/60";
+            btn.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-stone-700 hover:bg-amber-100/60 whitespace-nowrap shrink-0";
           }
         }
       });
+      if (tabName === "sales") renderSalesDashboard();
     }
 
     // ============= INITIALIZE DATA =============
@@ -1026,6 +1133,11 @@
       } catch (e) {}
 
       loadLocalOrders();
+      try {
+        const rawSales = localStorage.getItem(LS_SALES_KEY);
+        if (rawSales) salesArchive = JSON.parse(rawSales) || [];
+      } catch (e) {}
+      renderSalesDashboard();
       populateSettingsUI();
       renderAdminMenuList();
       connectFirebaseIfConfigured();
@@ -1141,6 +1253,8 @@
                   <p class="text-stone-800 truncate" title="${order.address || ''}">${order.address || 'Rajpura'}</p>
                   ${(order.locationUrl || (order.address && !String(order.orderType || '').toLowerCase().includes('takeaway'))) ? `<a href="${order.locationUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(order.address || 'Rajpura, Punjab'))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md ${order.hasExactGps ? 'bg-emerald-700 text-white' : 'bg-blue-600 text-white'} text-[10px] font-bold hover:opacity-90">🗺️ ${order.hasExactGps ? 'Navigate GPS Pin ↗' : 'Open on Maps ↗'}</a>` : ''}
                   <p class="text-[11px] font-semibold text-amber-800">${order.paymentMode || 'UPI / Cash'}</p>
+                  ${order.upiPaidConfirmed || order.upiUtr ? `<span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-bold">✅ UPI Paid${order.upiUtr ? ' • UTR: ' + order.upiUtr : ''}</span>` : ''}
+                  ${order.deliverySlot && !String(order.deliverySlot).toLowerCase().includes('now') ? `<span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-purple-100 text-purple-900 border border-purple-300 text-[10px] font-bold">📅 ${order.deliverySlot}</span>` : ''}
                 </div>
               </div>
 
@@ -1159,7 +1273,13 @@
                 <button type="button" onclick="updateOrderStatus('${order.orderId}', 'Preparing')" class="flex-1 py-1.5 px-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold">Preparing</button>
                 <button type="button" onclick="updateOrderStatus('${order.orderId}', 'Out for Delivery')" class="flex-1 py-1.5 px-2 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 text-[11px] font-bold">Out for Delivery</button>
                 <button type="button" onclick="updateOrderStatus('${order.orderId}', 'Completed')" class="flex-1 py-1.5 px-2 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[11px] font-bold">✓ Done</button>
-                <button type="button" onclick="replyToCustomerWhatsApp('${order.orderId}')" class="py-1.5 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold">WhatsApp Reply ↗</button>
+                <button type="button" onclick="printOrderReceipt('${order.orderId}')" class="py-1.5 px-2.5 rounded-lg bg-stone-800 hover:bg-stone-900 text-white text-[11px] font-bold" title="Print / Save PDF Bill">🖨️ Bill</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                <span class="text-[10px] font-bold text-stone-500 uppercase">1-Tap WA:</span>
+                <button type="button" onclick="quickWhatsAppStatus('${order.orderId}', 'Preparing')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-bold">✅ Accept</button>
+                <button type="button" onclick="quickWhatsAppStatus('${order.orderId}', 'Out for Delivery')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-300 text-[10px] font-bold">🛵 Dispatch</button>
+                <button type="button" onclick="quickWhatsAppStatus('${order.orderId}', 'Completed')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold">🙏 Delivered</button>
               </div>
             </div>
           </div>
@@ -1179,6 +1299,10 @@
           await firestoreDb.collection("hareKrishnaOrders").doc(orderId).update({ status: newStatus });
         } catch (e) {}
       }
+      if (newStatus === "Completed") {
+        archiveOrdersToSales([liveOrders[idx]]);
+      }
+      renderSalesDashboard();
       showToast(`Order #${orderId} marked as ${newStatus}`);
     }
 
@@ -1230,6 +1354,9 @@
 
     async function clearCompletedOrders() {
       const toDelete = liveOrders.filter(o => o.status === "Completed");
+      if (toDelete.length > 0) {
+        await archiveOrdersToSales(toDelete);
+      }
       liveOrders = liveOrders.filter(o => o.status !== "Completed");
       try { localStorage.setItem(LS_ORDERS_KEY, JSON.stringify(liveOrders)); } catch (e) {}
       renderLiveOrders();
@@ -1275,6 +1402,8 @@
       renderCategorySelectAndPills();
       renderCouponsManager();
       populateContentEditorUI();
+      renderKitchenStatusBar();
+      renderAdminUpsellList();
     }
 
     function renderCategorySelectAndPills() {
@@ -1658,14 +1787,22 @@
             }
           });
           initialOrderLoad = false;
-          if (fetched.length > 0) {
-            liveOrders = fetched;
-            try { localStorage.setItem(LS_ORDERS_KEY, JSON.stringify(liveOrders)); } catch (e) {}
-            renderLiveOrders();
-          }
+          liveOrders = fetched;
+          try { localStorage.setItem(LS_ORDERS_KEY, JSON.stringify(liveOrders)); } catch (e) {}
+          renderLiveOrders();
+          renderSalesDashboard();
           if (ringBell) {
             playOrderAlertBell();
             showToast("🔔 New Live Customer Order Arrived!");
+          }
+        });
+
+        // 3. Permanent Sales Archive Listener (uses existing hareKrishnaRestaurant collection)
+        firestoreDb.collection("hareKrishnaRestaurant").doc("salesArchive").onSnapshot((doc) => {
+          if (doc.exists && Array.isArray(doc.data().orders)) {
+            salesArchive = doc.data().orders;
+            try { localStorage.setItem(LS_SALES_KEY, JSON.stringify(salesArchive)); } catch (e) {}
+            renderSalesDashboard();
           }
         });
       } catch (err) {
@@ -2271,6 +2408,374 @@
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => { toast.classList.add("hidden"); }, 3200);
     }
+
+    // ============= 1-TAP KITCHEN STATUS (OPEN / BUSY / PAUSED) =============
+    function renderKitchenStatusBar() {
+      const st = restaurantSettings.kitchenStatus || "open";
+      const msgEl = document.getElementById("kitchenStatusMsgInput");
+      if (msgEl && document.activeElement !== msgEl) {
+        msgEl.value = restaurantSettings.kitchenStatusMessage || "";
+      }
+      const styles = {
+        open: { active: "bg-emerald-700 text-white border-emerald-700 shadow", idle: "bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100" },
+        busy: { active: "bg-amber-600 text-white border-amber-600 shadow", idle: "bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100" },
+        paused: { active: "bg-red-700 text-white border-red-700 shadow", idle: "bg-red-50 text-red-800 border-red-300 hover:bg-red-100" }
+      };
+      ["open", "busy", "paused"].forEach(k => {
+        const btn = document.getElementById("ksBtn" + k.charAt(0).toUpperCase() + k.slice(1));
+        if (btn) {
+          btn.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold border transition " + (st === k ? styles[k].active : styles[k].idle);
+        }
+      });
+    }
+
+    function setKitchenStatus(status) {
+      restaurantSettings.kitchenStatus = status;
+      const msgEl = document.getElementById("kitchenStatusMsgInput");
+      if (msgEl) restaurantSettings.kitchenStatusMessage = msgEl.value.trim();
+      renderKitchenStatusBar();
+      pushLiveStateToCloud();
+    }
+
+    function saveKitchenStatusMsg() {
+      const msgEl = document.getElementById("kitchenStatusMsgInput");
+      restaurantSettings.kitchenStatusMessage = msgEl ? msgEl.value.trim() : "";
+      pushLiveStateToCloud();
+    }
+
+    // ============= QUICK CART ADD-ONS (UPSELL) MANAGER =============
+    function renderAdminUpsellList() {
+      const wrap = document.getElementById("adminUpsellList");
+      if (!wrap) return;
+      const list = Array.isArray(restaurantSettings.upsellItems) ? restaurantSettings.upsellItems : [];
+      if (list.length === 0) {
+        wrap.innerHTML = `<p class="col-span-full text-xs text-stone-500">No quick add-ons configured yet.</p>`;
+        return;
+      }
+      wrap.innerHTML = list.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-amber-600/20 text-xs">
+          <div>
+            <strong class="text-stone-900">${item.name}</strong>
+            <span class="ml-1.5 font-mono font-bold text-emerald-800">₹${item.price}</span>
+          </div>
+          <button type="button" onclick="removeUpsellItem(${idx})" class="px-2 py-0.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 font-bold">×</button>
+        </div>
+      `).join("");
+    }
+
+    function addUpsellItem() {
+      const nameEl = document.getElementById("newUpsellName");
+      const priceEl = document.getElementById("newUpsellPrice");
+      const name = (nameEl?.value || "").trim();
+      const price = Number(priceEl?.value);
+      if (!name || !price || price <= 0) {
+        showToast("Enter valid add-on name & price!");
+        return;
+      }
+      if (!Array.isArray(restaurantSettings.upsellItems)) restaurantSettings.upsellItems = [];
+      restaurantSettings.upsellItems.push({ id: "addon_" + Date.now(), name, price });
+      if (nameEl) nameEl.value = "";
+      if (priceEl) priceEl.value = "";
+      renderAdminUpsellList();
+      pushLiveStateToCloud();
+    }
+
+    function removeUpsellItem(idx) {
+      if (!Array.isArray(restaurantSettings.upsellItems)) return;
+      restaurantSettings.upsellItems.splice(idx, 1);
+      renderAdminUpsellList();
+      pushLiveStateToCloud();
+    }
+
+    // ============= 1-TAP WHATSAPP STATUS UPDATE =============
+    async function quickWhatsAppStatus(orderId, newStatus) {
+      const order = liveOrders.find(o => o.orderId === orderId);
+      if (!order) return;
+      await updateOrderStatus(orderId, newStatus);
+      if (!order.customerPhone) return;
+      const cleanPhone = "91" + String(order.customerPhone).replace(/[^0-9]/g, "").slice(-10);
+      const brand = restaurantSettings.name || "HARE KRISHNA";
+      let statusMsg = `Current Status: *${newStatus}*`;
+      if (newStatus === "Preparing") {
+        statusMsg = `✅ Your order *#${order.orderId}* is *Confirmed & Being Prepared Fresh* in our pure Sattvic kitchen! 🍲`;
+      } else if (newStatus === "Out for Delivery") {
+        statusMsg = `🛵 Your order *#${order.orderId}* is *Out for Delivery*! It will reach you shortly.`;
+      } else if (newStatus === "Completed") {
+        statusMsg = `🙏 Your order *#${order.orderId}* has been *Delivered*! Thank you for choosing pure vegetarian Sattvic food. Hare Krishna!`;
+      }
+      const msg = [
+        `Namaste *${order.customerName || "Guest"}* ji! 🙏`,
+        `Update from *${brand} (${restaurantSettings.location || "Rajpura"})*:`,
+        statusMsg,
+        `Total Amount: *₹${order.grandTotal}* (${order.paymentMode || "UPI / Cash"})`
+      ].join("\n");
+      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+    }
+
+    // ============= PRINTABLE KITCHEN BILL / CUSTOMER RECEIPT =============
+    function printOrderReceipt(orderId) {
+      const order = liveOrders.find(o => o.orderId === orderId) || salesArchive.find(o => o.orderId === orderId);
+      if (!order) return;
+      const brand = restaurantSettings.name || "HARE KRISHNA";
+      const sub = restaurantSettings.subtitle || "Pure Veg • Sattvic Cloud Kitchen";
+      const loc = restaurantSettings.address || restaurantSettings.location || "Rajpura, Punjab";
+      const fssai = restaurantSettings.fssai ? `<div style="font-size:11px;margin-top:2px;">FSSAI Lic: ${restaurantSettings.fssai}</div>` : "";
+      const dt = order.createdAt ? new Date(order.createdAt).toLocaleString() : new Date().toLocaleString();
+      const rows = (order.items || []).map(i => `
+        <tr>
+          <td style="padding:5px 0;border-bottom:1px dashed #ccc;">${i.name} (${i.portion || 'Full'})</td>
+          <td style="padding:5px 4px;text-align:center;border-bottom:1px dashed #ccc;">${i.qty}</td>
+          <td style="padding:5px 0;text-align:right;border-bottom:1px dashed #ccc;">₹${i.lineTotal}</td>
+        </tr>
+      `).join("");
+
+      const receiptHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Bill #${order.orderId}</title>
+        <style>
+          body { font-family: system-ui, -apple-system, sans-serif; max-width: 340px; margin: 12px auto; color: #1c1917; font-size: 13px; }
+          .center { text-align: center; }
+          hr { border: none; border-top: 1px dashed #78716c; margin: 10px 0; }
+          table { width: 100%; border-collapse: collapse; }
+          .row { display: flex; justify-content: space-between; margin: 4px 0; }
+          .grand { font-size: 17px; font-weight: 800; border-top: 2px solid #1c1917; padding-top: 6px; margin-top: 6px; }
+          @media print { .no-print { display: none; } }
+        </style></head><body>
+        <div class="center">
+          <div style="font-size:20px;font-weight:800;letter-spacing:1px;">${brand}</div>
+          <div style="font-size:11px;color:#57534e;">${sub}</div>
+          <div style="font-size:11px;color:#57534e;">${loc}</div>
+          ${fssai}
+        </div>
+        <hr>
+        <div class="row"><span><b>Order ID:</b> #${order.orderId}</span><span>${order.orderType || 'Delivery'}</span></div>
+        <div style="font-size:11px;color:#57534e;">Date: ${dt}</div>
+        ${order.deliverySlot ? `<div style="font-size:11px;font-weight:700;margin-top:3px;">Slot: ${order.deliverySlot}</div>` : ''}
+        <hr>
+        <div><b>Customer:</b> ${order.customerName || 'Guest'} (+91 ${order.customerPhone || ''})</div>
+        <div style="font-size:12px;margin-top:2px;"><b>Address:</b> ${order.address || 'Rajpura'}</div>
+        ${order.note && order.note !== 'None' ? `<div style="font-size:11px;margin-top:3px;"><b>Note:</b> ${order.note}</div>` : ''}
+        <hr>
+        <table>
+          <thead><tr style="border-bottom:1px solid #1c1917;font-size:11px;"><th style="text-align:left;padding-bottom:4px;">Item</th><th style="text-align:center;padding-bottom:4px;">Qty</th><th style="text-align:right;padding-bottom:4px;">Amt</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div style="margin-top:8px;">
+          <div class="row"><span>Items Subtotal</span><span>₹${order.itemsSubtotal || order.grandTotal}</span></div>
+          ${order.discountAmount > 0 ? `<div class="row"><span>Coupon (${order.couponCode || ''})</span><span>-₹${order.discountAmount}</span></div>` : ''}
+          ${order.deliveryFee > 0 ? `<div class="row"><span>Delivery Charge</span><span>₹${order.deliveryFee}</span></div>` : ''}
+          <div class="row grand"><span>GRAND TOTAL</span><span>₹${order.grandTotal}</span></div>
+        </div>
+        <hr>
+        <div style="font-size:12px;"><b>Payment:</b> ${order.paymentMode || 'UPI / Cash'}${order.upiUtr ? ' (UTR: ' + order.upiUtr + ')' : ''}</div>
+        <div class="center" style="margin-top:12px;font-size:11px;color:#57534e;">
+          100% Pure Veg • No Onion, No Garlic<br><b>🙏 Hare Krishna! Thank You for Ordering!</b>
+        </div>
+        <div class="center no-print" style="margin-top:16px;">
+          <button onclick="window.print()" style="padding:10px 20px;background:#1c1917;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ Print / Save PDF</button>
+        </div>
+      </body></html>`;
+
+      const win = window.open("", "_blank", "width=420,height=680");
+      if (win) {
+        win.document.open();
+        win.document.write(receiptHtml);
+        win.document.close();
+      } else {
+        showToast("Please allow popups to print receipt!");
+      }
+    }
+
+    // ============= PERMANENT SALES ARCHIVE & DASHBOARD 📊 =============
+    async function archiveOrdersToSales(ordersToArchive) {
+      if (!Array.isArray(ordersToArchive) || ordersToArchive.length === 0) return;
+      const byId = new Map(salesArchive.map(o => [String(o.orderId), o]));
+      ordersToArchive.forEach(o => {
+        if (!o || !o.orderId) return;
+        byId.set(String(o.orderId), {
+          orderId: o.orderId,
+          customerName: o.customerName || "Guest",
+          customerPhone: o.customerPhone || "",
+          paymentMode: o.paymentMode || "Cash",
+          upiUtr: o.upiUtr || "",
+          items: o.items || [],
+          grandTotal: Number(o.grandTotal) || 0,
+          createdAt: o.createdAt || new Date().toISOString()
+        });
+      });
+      salesArchive = Array.from(byId.values())
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .slice(0, 500);
+      try { localStorage.setItem(LS_SALES_KEY, JSON.stringify(salesArchive)); } catch (e) {}
+      if (firestoreDb) {
+        try {
+          await firestoreDb.collection("hareKrishnaRestaurant").doc("salesArchive").set({
+            orders: salesArchive,
+            updatedAt: new Date().toISOString()
+          });
+        } catch (e) {}
+      }
+    }
+
+    function setSalesPeriod(period) {
+      currentSalesPeriod = period;
+      const map = { today: "salesFilterToday", "7d": "salesFilter7d", "30d": "salesFilter30d", all: "salesFilterAll" };
+      Object.entries(map).forEach(([k, id]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.className = k === period
+          ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-900 text-white"
+          : "px-3 py-1.5 rounded-lg text-xs font-bold text-stone-700 hover:bg-amber-100";
+      });
+      renderSalesDashboard();
+    }
+
+    function getCombinedSalesOrders() {
+      const byId = new Map();
+      salesArchive.forEach(o => byId.set(String(o.orderId), o));
+      liveOrders.filter(o => o.status === "Completed").forEach(o => byId.set(String(o.orderId), o));
+      const all = Array.from(byId.values()).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+      const now = new Date();
+      return all.filter(o => {
+        if (currentSalesPeriod === "all") return true;
+        const d = new Date(o.createdAt);
+        if (isNaN(d.getTime())) return true;
+        if (currentSalesPeriod === "today") {
+          return d.toDateString() === now.toDateString();
+        }
+        if (currentSalesPeriod === "7d") {
+          return (now - d) <= 7 * 86400000;
+        }
+        if (currentSalesPeriod === "30d") {
+          return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+        }
+        return true;
+      });
+    }
+
+    function renderSalesDashboard() {
+      const revEl = document.getElementById("salesKpiRevenue");
+      if (!revEl) return;
+      const rows = getCombinedSalesOrders();
+      let totalRev = 0, upiRev = 0, codRev = 0;
+      const dishMap = new Map();
+
+      rows.forEach(o => {
+        const amt = Number(o.grandTotal) || 0;
+        totalRev += amt;
+        const pm = String(o.paymentMode || "").toLowerCase();
+        if (pm.includes("upi") || pm.includes("qr") || pm.includes("gpay") || o.upiPaidConfirmed) {
+          upiRev += amt;
+        } else {
+          codRev += amt;
+        }
+        (o.items || []).forEach(it => {
+          const cur = dishMap.get(it.name) || { qty: 0, rev: 0 };
+          cur.qty += Number(it.qty) || 1;
+          cur.rev += Number(it.lineTotal) || 0;
+          dishMap.set(it.name, cur);
+        });
+      });
+
+      revEl.textContent = "₹" + totalRev.toLocaleString("en-IN");
+      document.getElementById("salesKpiOrders").textContent = String(rows.length);
+      document.getElementById("salesKpiUpi").textContent = "₹" + upiRev.toLocaleString("en-IN");
+      document.getElementById("salesKpiCod").textContent = "₹" + codRev.toLocaleString("en-IN");
+
+      const topEl = document.getElementById("salesTopDishesList");
+      const topDishes = Array.from(dishMap.entries()).sort((a, b) => b[1].qty - a[1].qty).slice(0, 8);
+      if (topDishes.length === 0) {
+        topEl.innerHTML = `<p class="text-stone-500">No completed orders in this period yet.</p>`;
+      } else {
+        topEl.innerHTML = topDishes.map(([name, info], idx) => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-50/70 border border-amber-600/15">
+            <div class="min-w-0">
+              <span class="font-bold text-amber-700 mr-1">#${idx + 1}</span>
+              <span class="font-semibold text-stone-900">${name}</span>
+              <span class="block text-[10px] text-stone-500">${info.qty} plates sold</span>
+            </div>
+            <span class="font-mono font-bold text-emerald-800 shrink-0">₹${info.rev}</span>
+          </div>
+        `).join("");
+      }
+
+      const ledgerEl = document.getElementById("salesLedgerList");
+      if (rows.length === 0) {
+        ledgerEl.innerHTML = `<p class="text-stone-500">Mark orders as "✓ Done" in Live Orders to log them permanently here.</p>`;
+      } else {
+        ledgerEl.innerHTML = rows.map(o => {
+          const dt = o.createdAt ? new Date(o.createdAt).toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : "";
+          return `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-stone-50 border border-stone-200">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-bold text-stone-900">#${o.orderId}</span>
+                  <span class="text-[10px] text-stone-500">${dt}</span>
+                </div>
+                <p class="text-stone-700 truncate">${o.customerName || 'Guest'} • ${o.paymentMode || 'Cash'}${o.upiUtr ? ' • UTR:' + o.upiUtr : ''}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-mono font-bold text-emerald-800 text-sm">₹${o.grandTotal}</span>
+                <button type="button" onclick="printOrderReceipt('${o.orderId}')" class="px-2 py-1 rounded-lg bg-stone-800 text-white text-[10px] font-bold">🖨️</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function exportSalesCsv() {
+      const rows = getCombinedSalesOrders();
+      if (rows.length === 0) {
+        showToast("No completed orders to export in this period.");
+        return;
+      }
+      const header = ["OrderID", "Date", "Customer", "Phone", "PaymentMode", "UTR", "Items", "GrandTotal"];
+      const lines = [header.join(",")];
+      rows.forEach(o => {
+        const itemsTxt = (o.items || []).map(i => `${i.qty}x ${i.name} (${i.portion || 'Full'})`).join(" | ").replace(/"/g, '""');
+        const vals = [
+          o.orderId,
+          new Date(o.createdAt).toLocaleString().replace(/,/g, ""),
+          `"${String(o.customerName || '').replace(/"/g, '""')}"`,
+          o.customerPhone || "",
+          `"${String(o.paymentMode || '').replace(/"/g, '""')}"`,
+          o.upiUtr || "",
+          `"${itemsTxt}"`,
+          o.grandTotal || 0
+        ];
+        lines.push(vals.join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `hare_krishna_sales_${currentSalesPeriod}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Sales CSV downloaded!");
+    }
+
+    // ============= PWA INSTALL & SERVICE WORKER =============
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+    });
+    async function triggerPwaInstall() {
+      if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        const choice = await deferredPwaPrompt.userChoice;
+        deferredPwaPrompt = null;
+        if (choice.outcome === "accepted") showToast("Admin App installed!");
+      } else {
+        showToast("Tap Chrome Menu (⋮) → 'Add to Home screen' to install!");
+      }
+    }
+
   </script>
 </body>
 </html>
